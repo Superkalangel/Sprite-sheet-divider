@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>✂️ Divisor de Sprites</title>
+    <link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+    <div class="bubbles-container" id="bubbles"></div>
+    <div class="container">
+        <div class="app-header">
+            <button class="header-btn lang active" data-lang="es">ES</button>
+            <button class="header-btn lang" data-lang="en">EN</button>
+            <button class="header-btn lang" data-lang="pt">PT</button>
+            <h1 id="appTitle">✂️ Divisor de Sprites</h1>
+            <a class="header-btn support" href="https://t.me/SUPERKALEX" target="_blank">📧 Soporte</a>
+            <a class="btn tiny" href="creator-sheet.html" style="background:#a371f7;color:#fff;text-decoration:none;">🧩 Crear Sheet</a>
+        </div>
+        <p class="subtitle" id="appSubtitle">Flood Fill · Ajuste manual · Auto-detecta (Ancho Alto)</p>
+        <p class="file-hint">💡 Nombre_(Ancho Alto).png | Config en Sprite Splitter/config/</p>
+
+        <div class="section">
+            <h2 id="secUpload">📤 1. Subir imagen</h2>
+            <div class="drop-zone" id="dropZone"><p id="dropText">🖼️ Toca o arrastra aquí</p><small style="opacity:0.4;" id="dropHint">PNG · JPG · WebP</small></div>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <div class="section" id="configSection" style="display:none;">
+            <h2 id="secConfig">⚙️ 2. Ajustes</h2>
+            <div class="slider-row"><label id="lblPadding">Padding:</label><input type="range" id="padding" min="0" max="40" value="1"><span id="paddingVal">1px</span></div>
+            <div class="slider-row"><label id="lblMinSize">Tamaño mín:</label><input type="range" id="minSize" min="2" max="64" value="4"><span id="minSizeVal">4px</span></div>
+            <div class="slider-row"><label id="lblAlpha">Alpha:</label><input type="range" id="alphaThreshold" min="0" max="255" value="10"><span id="alphaVal">10</span></div>
+            <button class="btn yellow" id="detectBtn">🔍 Detectar sprites</button>
+            <div class="preview-box"><canvas id="previewCanvas"></canvas></div>
+            <div class="info-bar"><span id="lblSprites">Sprites:</span> <span class="num" id="totalFrames">0</span><small id="infoExtra" style="opacity:0.6;display:block;"></small></div>
+            <h2 style="font-size:14px;margin-top:8px;" id="lblThumbs">🖼️ Miniaturas (toca para editar)</h2>
+            <div class="selection-bar">
+                <button class="btn tiny blue" id="selectAllBtn">✅ Todos</button>
+                <button class="btn tiny red" id="deselectAllBtn">❌ Ninguno</button>
+                <span>Seleccionados: <span class="num" id="selectedCount">0</span></span>
+            </div>
+            <div class="mini-grid" id="miniGrid"><span style="color:#444;font-size:10px;">Sin sprites</span></div>
+        </div>
+
+        <div class="section" id="exportSection" style="display:none;">
+            <h2 id="secExport">💾 3. Exportar</h2>
+            <div class="name-row"><label id="lblFileName">Nombre:</label><input type="text" id="fileNameInput" value="sprite"></div>
+            <div class="export-info"><span>🖼️ Sprites: 📁 Sprite Splitter/</span></div>
+            <div class="export-info"><span>⚙️ Config: 📁 Sprite Splitter/config/</span></div>
+            <div class="export-status" id="exportStatus"></div>
+            <button class="btn green" id="exportBtn">📦 Exportar seleccionados</button>
+            <div style="display:flex;gap:4px;margin-top:4px;">
+            <a class="btn" href="manual.html" style="background:#d2991d;color:#000;text-align:center;text-decoration:none;display:block;">🔧 Abrir editor manual</a>
+                <button class="btn blue" id="saveConfigBtn" style="flex:1;">💾 Guardar configuración</button>
+                <button class="btn yellow" id="loadConfigBtn" style="flex:1;">📂 Importar configuración</button>
+            </div>
+            <button class="btn anim-btn" id="animBtn">▶️ Reproducir animación</button>
+            <input type="file" id="loadConfigInput" accept=".json" style="display:none;">
+            
+            <div class="history-section">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                    <span style="font-size:10px;opacity:0.7;">📋 Historial</span>
+                    <button class="btn tiny" style="background:#da3633;color:#fff;margin:0;" id="clearHistoryBtn">🗑️ Vaciar</button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <span style="color:#444;font-size:9px;">Sin historial</span>
+                </div>
+            </div>
+        </div>
+        <div id="log">✅ Listo. Sube tu hoja de sprites.</div>
+    </div>
+
+    <!-- VISOR -->
+    <div class="visor-overlay" id="visorOverlay">
+        <div class="visor-info" id="visorInfo"></div>
+        <div class="visor-coords" id="visorCoords"></div>
+        <canvas id="visorCanvas"></canvas>
+        <div class="visor-controls">
+            <div class="group"><span>⬆️ Arriba</span>
+                <button class="btn tiny" onclick="ajustarSprite(-1,0)">-1</button>
+                <button class="btn tiny" onclick="ajustarSprite(-5,0)">-5</button>
+                <button class="btn tiny" onclick="ajustarSprite(1,0)">+1</button>
+                <button class="btn tiny" onclick="ajustarSprite(5,0)">+5</button>
+            </div>
+            <div class="group"><span>⬅️ Izquierda</span>
+                <button class="btn tiny" onclick="ajustarSprite(-1,4)">-1</button>
+                <button class="btn tiny" onclick="ajustarSprite(-5,4)">-5</button>
+                <button class="btn tiny" onclick="ajustarSprite(1,4)">+1</button>
+                <button class="btn tiny" onclick="ajustarSprite(5,4)">+5</button>
+            </div>
+            <div class="group"><span>Ancho / Alto</span>
+                <div style="display:flex;gap:2px;align-items:center;">
+                    <button class="btn tiny" onclick="ajustarSprite(0,2,-1)">W-</button>
+                    <span style="font-size:10px;color:#6bcb77;" id="visorW">0</span>
+                    <span style="font-size:8px;">×</span>
+                    <span style="font-size:10px;color:#6bcb77;" id="visorH">0</span>
+                    <button class="btn tiny" onclick="ajustarSprite(0,2,1)">W+</button>
+                </div>
+                <div style="display:flex;gap:2px;align-items:center;margin-top:2px;">
+                    <button class="btn tiny" onclick="ajustarSprite(0,3,0,-1)">H-</button>
+                    <span style="font-size:8px;opacity:0.4;">alto</span>
+                    <button class="btn tiny" onclick="ajustarSprite(0,3,0,1)">H+</button>
+                </div>
+            </div>
+            <div class="group"><span>⬇️ Abajo</span>
+                <button class="btn tiny" onclick="ajustarSprite(-1,1)">-1</button>
+                <button class="btn tiny" onclick="ajustarSprite(-5,1)">-5</button>
+                <button class="btn tiny" onclick="ajustarSprite(1,1)">+1</button>
+                <button class="btn tiny" onclick="ajustarSprite(5,1)">+5</button>
+            </div>
+            <div style="width:100%;display:flex;gap:4px;margin-top:2px;justify-content:center;">
+                <button class="btn tiny" style="background:#ffd93d;color:#000;font-weight:bold;" onclick="aplicarTamanoATodos()">📐 Aplicar a todos</button>
+                <button class="btn tiny" style="background:#555;color:#fff;" onclick="noAplicarASprite()">🚫 No aplicar</button>
+            </div>
+        </div>
+        <div class="visor-nav">
+            <button id="visorPrev">◀</button>
+            <button id="visorToggle" class="danger">❌ Quitar</button>
+            <button id="visorNext">▶</button>
+        </div>
+        <button class="btn-close" id="visorClose">✕ Cerrar</button>
+    </div>
+
+    <!-- ANIMACIÓN -->
+    <div class="anim-overlay" id="animOverlay">
+        <div class="anim-info" id="animInfo">Frame 1 de 1</div>
+        <canvas id="animCanvas"></canvas>
+        <div class="anim-controls">
+            <button id="animPlayPause">⏯️ Pausar</button>
+            <button id="animLoop">🔁 Loop: ON</button>
+            <label><input type="checkbox" id="animPingPong"> Ida y vuelta</label>
+            <br>
+            <span>Velocidad:</span>
+            <input type="range" id="animSpeed" min="1" max="30" value="8">
+            <span id="animSpeedVal">8fps</span>
+        </div>
+        <button class="btn-close" id="animClose">✕ Cerrar</button>
+    </div>
+
+    <script src="cordova.js"></script>
+    <script src="js/editor.js"></script>
+</body>
+</html>

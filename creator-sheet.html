@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🧩 Creador de Sprite Sheet</title>
+    <link rel="stylesheet" href="css/creator-sheet.css">
+</head>
+<body>
+    <div class="bubbles-container" id="bubbles"></div>
+    <div class="container">
+        <h1>🧩 Creador de Sprite Sheet</h1>
+        <p class="subtitle">Selecciona imágenes · Orden automático · Exporta hoja</p>
+        
+        <div class="section">
+            <h2>📤 1. Seleccionar imágenes</h2>
+            <div class="drop-zone" id="dropZone">
+                <p>🖼️ Toca o arrastra aquí</p>
+                <small style="opacity:0.4;">Múltiples PNG · JPG · WebP</small>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" multiple>
+        </div>
+        
+        <div class="section" id="configSection" style="display:none;">
+            <h2>⚙️ 2. Configurar hoja</h2>
+            <div class="config-row">
+                <div class="config-item">
+                    <label>Tamaño por sprite</label>
+                    <div class="size-inputs">
+                        <input type="number" id="spriteW" value="64" min="2" onchange="actualizarVista()"> ×
+                        <input type="number" id="spriteH" value="64" min="2" onchange="actualizarVista()">
+                    </div>
+                </div>
+                <div class="config-item">
+                    <label>Columnas</label>
+                    <input type="number" id="colsInput" value="4" min="1" onchange="actualizarVista()">
+                </div>
+                <div class="config-item">
+                    <label>Padding</label>
+                    <input type="number" id="paddingInput" value="0" min="0" onchange="actualizarVista()">
+                </div>
+            </div>
+            
+            <div class="config-row">
+                <button class="btn blue" onclick="autoAjustar()">🔍 Auto-ajustar</button>
+                <button class="btn yellow" onclick="ordenarPorNombre()">📋 Ordenar por nombre</button>
+                <button class="btn gray" onclick="limpiarTodo()">🗑️ Limpiar todo</button>
+            </div>
+            
+            <h2>🖼️ Vista previa</h2>
+            <div class="preview-box">
+                <canvas id="previewCanvas"></canvas>
+            </div>
+            
+            <div class="info-bar">
+                <span id="infoText">0 imágenes · 0×0px</span>
+            </div>
+            
+            <h2>📋 Imágenes cargadas (<span id="imageCount">0</span>)</h2>
+            <div class="mini-grid" id="miniGrid">
+                <span style="color:#444;font-size:9px;">Sin imágenes</span>
+            </div>
+            
+            <h2>💾 3. Exportar</h2>
+            <div class="name-row">
+                <label>Nombre:</label>
+                <input type="text" id="fileNameInput" value="spritesheet" placeholder="Nombre de la hoja">
+            </div>
+            <button class="btn green" id="exportBtn">📦 Exportar Sprite Sheet</button>
+        </div>
+        
+        <div id="log">✅ Selecciona múltiples imágenes para empezar.</div>
+    </div>
+
+    <script src="cordova.js"></script>
+    <script src="js/creator-sheet.js"></script>
+</body>
+</html>
